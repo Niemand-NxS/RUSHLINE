@@ -128,7 +128,10 @@ button.go:not(:active){animation:beckon 1.8s ease-in-out infinite}
 input{font:700 18px system-ui,sans-serif;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:6px 10px;width:12ch;min-height:40px;text-transform:none}
 #code,#room,#rc{text-transform:uppercase;width:10ch}
 .board{list-style-position:inside;margin-top:12px;display:grid;gap:6px;max-height:44vh;overflow:auto}.board li{display:flex;gap:10px;justify-content:space-between;background:#fff6e31f;border-radius:10px;padding:6px 12px;font-size:19px}.board li span{margin-right:auto;overflow-wrap:anywhere}.board li.me{background:var(--flare)}
-.hint{font-size:14px;opacity:.8;margin-top:8px}.acts{display:grid;gap:12px;justify-items:center;width:min(440px,100%)}.acts .go{width:100%;align-items:center;text-align:center}.acts .modes{width:100%;margin:0}.acts button{width:100%;justify-content:center;text-align:center}
+.hint{font-size:14px;opacity:.8;margin-top:8px}.acts{display:grid;gap:12px;justify-items:center;width:min(440px,100%)}.acts .go{width:100%;align-items:center;text-align:center}.acts .modes{width:100%;margin:0}.acts button{width:100%;justify-content:center;align-items:center;text-align:center}.acts button{min-height:54px;font-size:22px}
+.map header .home_{pointer-events:auto}
+#menu .gear{position:absolute;min-width:0;right:calc(10px + var(--r));top:calc(10px + var(--t));width:46px;align-items:center;font-size:24px;font-style:normal;padding:0}
+.wrap{max-width:560px}.wrap:has(>.home_){padding-top:48px}
 @media (max-height:520px){#menu.title{padding-top:calc(6px + var(--t));padding-bottom:calc(8px + var(--b))}#menu.title svg{max-height:34vh}#menu.title p{margin:2px 0}.acts{gap:6px}.acts button{min-height:0;padding-top:6px;padding-bottom:6px;font-size:16px}}.modes button{align-items:center}
 .home_{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(10px + var(--t));min-height:36px;padding:2px 12px;font-size:16px;z-index:3}
 </style>
@@ -4215,7 +4218,7 @@ onkeydown=e=>{if(e.target.tagName=='INPUT'){if(e.code=='Enter')e.target.blur();r
 function pause(){const m=$('#menu');if(lines||p&&p.over)return;
  if(RACE){/* im Rennen läuft die Uhr weiter */
   if(m.style.display!='none'&&m.textContent.startsWith('Pause'))m.style.display='none';else page('<h1>Pause</h1><p>Das Rennen läuft weiter.</p><div class="row"><button class="go" onclick="pause()">Weiterlaufen</button></div><div class="links"><button onclick="raceScreen()">Rennen verlassen</button></div>');return}
- if(run){run=false;keys={};release();if(A){wind.value=rumble.value=0}page(`<h1>Pause</h1><div class="row"><button class="go" onclick="pause()">Weiterlaufen</button></div><div class="links">${p.tut?'<button onclick="save.tut=1;store();play(0)">Tutorial überspringen</button>':RACE?'<button onclick="raceScreen()">Rennen verlassen</button>':'<button onclick="restart()">Neu starten</button>'}<button onclick="settings('pause')">Einstellungen</button><button onclick="${TRK?'title()':'menu()'}">${TRK?'Hauptmenü':'Zur Karte'}</button></div>`)}
+ if(run){run=false;keys={};release();if(A){wind.value=rumble.value=0}page(`<h1>Pause</h1><div class="row"><button class="go" onclick="pause()">Weiterlaufen</button></div><div class="links">${p.tut?'<button onclick="save.tut=1;store();play(0)">Tutorial überspringen</button>':RACE?'<button onclick="raceScreen()">Rennen verlassen</button>':'<button onclick="restart()">Neu starten</button>'}<button onclick="settings('pause')">Einstellungen</button><button onclick="${TRK?'home()':'menu()'}">${TRK?'Hauptmenü':'Zur Karte'}</button></div>`)}
  else if(m.textContent.startsWith('Pause')){m.style.display='none';keys={};run=true}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!RACE)pause()});
 onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};release()};
@@ -4614,12 +4617,14 @@ const chips=(k,names)=>`<div class="opt"><span>${['Gebiet','Typ','Länge'][k]}</
 function setPick(k,v){pickT[k]=v;const y=$('#menu').scrollTop;freeScreen();$('#menu').scrollTop=y;tone(520,.08)}
 function newPick(){setPick(3,rand4(Math.floor(Math.random()*1679616)))}
 function takeCode(v){const t=track(v);if(!t){$('#code').value=codeOf();return false}pickT=[+t.code[0]-1,+t.code[1]-1,+t.code[2]-1,t.code.slice(4)];freeScreen();return true}
+const back=go=>`<button class="home_" onclick="${go}">‹ Zurück</button>`;
+let more=false;
 function freeScreen(){
- quit();
- page(`<h1>Freie Strecken</h1>${chips(0,AREAS.map(a=>a[0]))}${chips(1,KINDS.map(k=>TYPES[k]))}${chips(2,LENS.map(l=>l[0]))}
- <div class="opt"><span>Code</span><div><input id="code" value="${codeOf()}" maxlength="8" spellcheck="false" autocomplete="off" onchange="takeCode(this.value)"><button onclick="newPick()">Neue Strecke</button></div></div>
- <div class="row"><button class="go" onclick="start(track(codeOf()))">Loslaufen</button><button onclick="start(track(dayCode()))">Tagesstrecke</button></div>
- <div class="links"><button onclick="boardScreen(codeOf())">Rangliste dieser Strecke</button><button onclick="boardScreen(dayCode())">Rangliste heute</button><button onclick="title()">Zurück</button></div>`)}
+ quit();const t=track(codeOf());
+ page(`${back('home()')}<h1>Freie Strecke</h1>${chips(0,AREAS.map(a=>a[0]))}
+ ${more?`${chips(1,KINDS.map(k=>TYPES[k]))}${chips(2,LENS.map(l=>l[0]))}<div class="opt"><span>Code</span><div><input id="code" value="${codeOf()}" maxlength="8" spellcheck="false" autocomplete="off" onchange="takeCode(this.value)"><button onclick="newPick()">Neu würfeln</button></div></div>`:`<p class="hint">${trackName(t)}</p>`}
+ <div class="row"><button class="go" onclick="start(track(codeOf()))">Loslaufen</button></div>
+ <div class="links"><button onclick="more=!more;freeScreen()">${more?'Weniger':'Anpassen'}</button><button onclick="start(track(dayCode()))">Tagesstrecke</button><button onclick="boardScreen(codeOf())">Rangliste</button></div>`)}
 
 /* Rangliste */
 save.board=save.board||{};
@@ -4644,11 +4649,12 @@ async function showBoard(code,el){
  const b=await fetchBoard(code);if(!el.isConnected)return;
  el.innerHTML=table(b.rows)+`<p class="hint">${b.online?'Online-Rangliste':b.err?'Rangliste gerade nicht erreichbar, gezeigt wird deine Bestzeit':'Nur deine Bestzeit auf diesem Gerät'}</p>`}
 function boardScreen(code){
- page(`<h1>Rangliste</h1><p>${code} · ${trackName(track(code))}</p><div id="bd"><p>Lädt …</p></div><div class="row"><button class="go" onclick="start(track('${code}'))">Diese Strecke laufen</button></div><div class="links"><button onclick="freeScreen()">Zurück</button></div>`);
+ const day=dayCode(),mine=codeOf(),tab=(c,n)=>`<button class="${c==code?'on':''}" onclick="boardScreen('${c}')">${n}</button>`;
+ page(`${back('freeScreen()')}<h1>Rangliste</h1><div class="opt"><div>${tab(mine,'Deine Strecke')}${tab(day,'Heute')}</div></div><p>${code} · ${trackName(track(code))}</p><div id="bd"><p>Lädt …</p></div><div class="row"><button class="go" onclick="start(track('${code}'))">Diese Strecke laufen</button></div>`);
  showBoard(code,$('#bd'))}
 async function freeEnd(win,why){
  const t=TRK,time=p.time;
- page(`<h1>${win?fmt(time):why}</h1><p>${t.code} · ${trackName(t)}${win?` · Splitter ${p.got}`:` · ${Math.floor(100*Math.min(1,p.s/L.len))} % geschafft`}</p>${nameField()}<div id="bd"><p>Lädt …</p></div><div class="row"><button class="go" onclick="restart()">Nochmal</button></div><div class="links"><button onclick="freeScreen()">Andere Strecke</button><button onclick="title()">Hauptmenü</button></div>`);
+ page(`<h1>${win?fmt(time):why}</h1><p>${t.code} · ${trackName(t)}${win?` · Splitter ${p.got}`:` · ${Math.floor(100*Math.min(1,p.s/L.len))} % geschafft`}</p>${nameField()}<div id="bd"><p>Lädt …</p></div><div class="row"><button class="go" onclick="restart()">Nochmal</button></div><div class="links"><button onclick="freeScreen()">Andere Strecke</button><button onclick="home()">Hauptmenü</button></div>`);
  const el=$('#bd');if(win)await submit(t.code,time);showBoard(t.code,el)}
 
 /* Rennen: direkte Verbindung zwischen den Geräten (PeerJS), der Gastgeber verteilt die Nachrichten */
@@ -4656,10 +4662,10 @@ function loadLib(){return window.Peer?Promise.resolve():ONLINE.lib.reduce((pr,sr
 const COATS=[0x2f7fd0,0x3f9e45,0x9a5cc8];
 function raceScreen(msg=''){
  quit();
- page(`<h1>Rennen</h1><p>Bis zu 4 Läufer auf derselben Strecke. Einer eröffnet einen Raum, die anderen geben seinen Code ein.</p>${nameField()}
+ page(`${back('home()')}<h1>Rennen</h1><p>Bis zu 4 Läufer auf derselben Strecke. Einer eröffnet einen Raum, die anderen geben seinen Code ein.</p>${nameField()}
  <div class="row"><button class="go" onclick="hostRace()">Raum eröffnen</button></div>
  <div class="opt"><span>Raumcode</span><div><input id="room" maxlength="4" spellcheck="false" autocomplete="off"><button onclick="joinRace($('#room').value)">Beitreten</button></div></div>
- ${msg?`<p class="hint">${esc(msg)}</p>`:''}<div class="links"><button onclick="title()">Zurück</button></div>`)}
+ ${msg?`<p class="hint">${esc(msg)}</p>`:''}`)}
 function quit(){const r=RACE;RACE=null;if(r){for(const g of Object.values(r.ghosts))S.remove(g.o);try{r.peer.destroy()}catch(e){}}}
 const newRace=host=>({host,conns:[],players:{},ghosts:{},id:'',room:'',code:dayCode(),running:false,send:0});
 async function hostRace(){
@@ -4733,9 +4739,9 @@ function again(){const r=RACE;r.running=false;cast({k:'back'});share()}
 async function raceEnd(){
  const r=RACE,time=p.time;r.done=true;r.players[r.id].t=time;cast({k:'done',id:r.id,t:time});results();await submit(r.code,time)}
 
-function title(){
+function home(){
  quit();menu();const m=$('#menu');m.className='title';
- m.innerHTML=`<div class="logo">${LOGO}<p>Dr. Krawall frisst die Insel. Lauf!</p></div><div class="acts"><button class="go" onclick="enter()">${save.tut?'Story fortsetzen':'Story starten'}</button><div class="row modes"><button onclick="audio();freeScreen()">Freie Strecken</button><button onclick="audio();raceScreen()">Rennen</button></div><div class="links"><button onclick="settings('title')">Einstellungen</button></div></div>`}
+ m.innerHTML=`<button class="gear" onclick="settings('title')" aria-label="Einstellungen">⚙</button><div class="logo">${LOGO}</div><div class="acts"><button class="go" onclick="enter()">Story</button><button onclick="audio();freeScreen()">Freie Strecke</button><button onclick="audio();raceScreen()">Rennen</button></div>`}
 function enter(){audio();tone(520,.15);setTimeout(()=>tone(780,.25),90);
  /* Am Handy gleich in den Vollbildmodus, wenn der Browser es erlaubt */
  if(touch)try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}
@@ -4746,11 +4752,11 @@ function applyQuality(){
  puffs.forEach((m,i)=>m.visible=q>0||i%2==0);for(const o of slots)if(o)o.gr.count=[1500,3200,4500][q];if(A&&A.out)A.out.gain.value=SET.vol}
 const OPTIONS=[['vol','Lautstärke',[['Aus',0],['Leise',.5],['Normal',1],['Laut',1.6]]],['voice','Sprechtöne',[['Aus',0],['An',1]]],['q','Grafik',[['Niedrig',0],['Mittel',1],['Hoch',2]]],['sens','Lenkung',[['Sanft',.65],['Normal',1],['Direkt',1.6]]],['shake','Kamerawackeln',[['Aus',0],['An',1]]],['ao','Ambient Occlusion',[['Aus',0],['An',1]]]];
 function settings(from){
- page(`<h1>Einstellungen</h1>${OPTIONS.map(([k,name,vals])=>`<div class="opt"><span>${name}</span><div>${vals.map(([t,v])=>`<button class="${SET[k]==v?'on':''}" onclick="setOpt('${k}',${v},'${from}')">${t}</button>`).join('')}</div></div>`).join('')}<div class="row"><button class="go" onclick="${from=='pause'?'run=true;pause()':'title()'}">Fertig</button></div><div class="links"><button onclick="toggleFull()">Vollbild umschalten</button>${from=='title'?'<button onclick="resetSave(this)">Fortschritt löschen</button>':''}</div>`)}
+ page(`<h1>Einstellungen</h1>${OPTIONS.map(([k,name,vals])=>`<div class="opt"><span>${name}</span><div>${vals.map(([t,v])=>`<button class="${SET[k]==v?'on':''}" onclick="setOpt('${k}',${v},'${from}')">${t}</button>`).join('')}</div></div>`).join('')}<div class="row"><button class="go" onclick="${from=='pause'?'run=true;pause()':'home()'}">Fertig</button></div><div class="links"><button onclick="toggleFull()">Vollbild umschalten</button>${from=='title'?'<button onclick="resetSave(this)">Fortschritt löschen</button>':''}</div>`)}
 function setOpt(k,v,from){SET[k]=v;store();applyQuality();const y=$('#menu').scrollTop;settings(from);$('#menu').scrollTop=y;audio();tone(660,.1)}
 function toggleFull(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
 function resetSave(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen';return}
- Object.assign(save,{open:1,best:[],shards:0,rel:[],seen:{},stars:[],tut:0});store();title()}
+ Object.assign(save,{open:1,best:[],shards:0,rel:[],seen:{},stars:[],tut:0});store();home()}
 function goText(){const l=LEVELS[sel];return`Level ${sel+1} starten<small>${l.name} · ${TYPES[l.type]}</small>`}
 function pick(i){sel=i;const e=$('#scroll'),y=e.scrollTop;e.innerHTML=mapSvg();e.scrollTop=y;$('#go').innerHTML=goText();tone(520,.08)}
 function menu(){
@@ -4758,7 +4764,7 @@ function menu(){
  p=null;run=false;$('#hud').hidden=true;$('#touch').className='';if(A){wind.value=rumble.value=0}
  sel=cur();L=LEVELS[sel];theme(L.area);
  const m=$('#menu'),left=LEVELS.length-save.stars.filter(Boolean).length;m.style.display='flex';m.className='map';
- m.innerHTML=`<header><button class="home_" onclick="title()">Menü</button><h1>RUSHLINE</h1><p>${left?`Noch ${left} Etappen bis zum Leuchtturm`:'Du hast den Leuchtturm erreicht'}</p></header><div id="scroll">${mapSvg()}</div><footer><button id="go" class="go" onclick="play(sel)">${goText()}</button></footer>`;
+ m.innerHTML=`<header><button class="home_" onclick="home()">Menü</button><h1>RUSHLINE</h1><p>${left?`Noch ${left} Etappen bis zum Leuchtturm`:'Du hast den Leuchtturm erreicht'}</p></header><div id="scroll">${mapSvg()}</div><footer><button id="go" class="go" onclick="play(sel)">${goText()}</button></footer>`;
  const e=$('#scroll'),svg=$('#map');e.scrollTop=70+MY(sel)*svg.getBoundingClientRect().width/svg.viewBox.baseVal.width-e.clientHeight*.55;
  wallU.value=-99;row=1e9;stream(0);peaks.position.set(0,-50,0);C.position.set(center(0),14,12);C.lookAt(center(60),-5,-60);sky.position.copy(C.position);sun.position.set(-30,50,20);
 }
@@ -4790,5 +4796,5 @@ function loop(t){requestAnimationFrame(loop);const dt=min(.033,(t-last)/1000||0)
  const v=R.getDrawingBufferSize(new T.Vector2());if(rt.width!=v.x||rt.height!=v.y)rt.setSize(v.x,v.y);fx.uniforms.res.value.copy(v);
  fx.uniforms.k.value=p&&run?max(0,min(1,(p.v-18)/32)):0;fx.uniforms.t.value=t/1000;
  fx.uniforms.pr.value.set(C.projectionMatrix.elements[0],C.projectionMatrix.elements[5]);R.setRenderTarget(rt);R.render(S,C);R.setRenderTarget(null);R.render(Q,C)}
-theme(0);arches.count=0;rocks.count=0;title();applyQuality();requestAnimationFrame(loop);
+theme(0);arches.count=0;rocks.count=0;home();applyQuality();requestAnimationFrame(loop);
 </script></body></html>
