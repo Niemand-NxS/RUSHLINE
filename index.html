@@ -126,7 +126,7 @@ button.go:not(:active){animation:beckon 1.8s ease-in-out infinite}
 .title .links button{width:auto;min-height:0;font-size:18px}.title .links{margin-top:0}
 .links{flex-wrap:wrap}
 input{font:700 18px system-ui,sans-serif;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:6px 10px;width:12ch;min-height:40px;text-transform:none}
-#code,#room,#rc{text-transform:uppercase;width:10ch}
+#code,#room,#rc{text-transform:uppercase;width:11.5ch}
 .board{list-style-position:inside;margin-top:12px;display:grid;gap:6px;max-height:44vh;overflow:auto}.board li{display:flex;gap:10px;justify-content:space-between;background:#fff6e31f;border-radius:10px;padding:6px 12px;font-size:19px}.board li span{margin-right:auto;overflow-wrap:anywhere}.board li.me{background:var(--flare)}
 .hint{font-size:14px;opacity:.8;margin-top:8px}.acts{display:grid;gap:12px;justify-items:center;width:min(440px,100%)}.acts .go{width:100%;align-items:center;text-align:center}.acts .modes{width:100%;margin:0}.acts button{width:100%;justify-content:center;align-items:center;text-align:center}.acts button{min-height:54px;font-size:22px}
 .map header .home_{pointer-events:auto}
@@ -4705,10 +4705,12 @@ function handle(d){const r=RACE;
  else if(d.k=='done'&&r.players[d.id]){r.players[d.id].t=+d.t||0;if(r.done)results()}}
 function lobby(){const r=RACE,t=track(r.code);
  page(`<h1>Raum ${r.room}</h1><p>Gib diesen Code an deine Mitläufer weiter.</p><ol class="board">${Object.entries(r.players).map(([id,v])=>`<li class="${id==r.id?'me':''}"><span>${esc(v.n)}</span><b>${id=='h'?'Gastgeber':'bereit'}</b></li>`).join('')}</ol><p>Strecke ${t.code} · ${trackName(t)}</p>
- ${r.host?`<div class="opt"><span>Strecke</span><div><input id="rc" value="${t.code}" maxlength="8" onchange="raceTrack(this.value)"><button onclick="raceTrack(randomCode())">Würfeln</button></div></div><div class="row"><button class="go" onclick="startRace()">Rennen starten</button></div>`:'<p class="hint">Der Gastgeber startet das Rennen.</p>'}
+ ${r.host?`${[AREAS.map(a=>a[0]),KINDS.map(k=>TYPES[k]),LENS.map(l=>l[0])].map((names,k)=>`<div class="opt"><span>${['Gebiet','Typ','Länge'][k]}</span><div>${names.map((n,i)=>`<button class="${+r.code[k]==i+1?'on':''}" onclick="raceSet(${k},${i})">${n}</button>`).join('')}</div></div>`).join('')}<div class="opt"><span>Code</span><div><input id="rc" value="${t.code}" maxlength="8" spellcheck="false" autocomplete="off" onchange="raceTrack(this.value)"><button onclick="raceTrack(r4())">Neu würfeln</button></div></div><div class="row"><button class="go" onclick="startRace()">Rennen starten</button></div>`:'<p class="hint">Der Gastgeber wählt die Strecke und startet das Rennen.</p>'}
  <div class="links"><button onclick="raceScreen()">Raum verlassen</button></div>`)}
-const randomCode=()=>`${1+Math.floor(Math.random()*5)}${1+Math.floor(Math.random()*5)}${1+Math.floor(Math.random()*3)}-${rand4(Math.floor(Math.random()*1679616))}`;
-function raceTrack(v){const t=track(v);if(t){RACE.code=t.code;share()}else lobby()}
+/* Neu würfeln ändert nur den Verlauf, die Auswahl bleibt */
+const r4=()=>RACE.code.slice(0,4)+rand4(Math.floor(Math.random()*1679616));
+function raceSet(k,i){const c=RACE.code;raceTrack(c.slice(0,k)+(i+1)+c.slice(k+1))}
+function raceTrack(v){const t=track(v),y=$('#menu').scrollTop;if(t){RACE.code=t.code;share()}else lobby();$('#menu').scrollTop=y}
 function startRace(){const r=RACE;for(const id in r.players)delete r.players[id].t;cast({k:'start',code:r.code,players:r.players});go(r.code,r.players)}
 function go(code,players){
  const r=RACE;r.players=players;r.code=code;r.running=true;r.done=false;
