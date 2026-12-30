@@ -4399,8 +4399,10 @@ function step(dt){
  if(p.tut)p.wall=p.s-90;
  const gap=p.s-p.wall;
  p.wall+=(min(L.col,17+p.time*1.5)*1.06+max(0,gap-90)*.25)*dt;
+ /* Freie Strecken und Rennen: kein Einsturz */
+ if(TRK)p.wall=p.s-400;
  p.top=max(p.top,p.v);
- if(run&&gap<3){if(p.tut||L.island)end(false,'Vom Kollaps eingeholt');else die('slow','Zu langsam!')}
+ if(run&&!TRK&&gap<3){if(p.tut||L.island)end(false,'Vom Kollaps eingeholt');else die('slow','Zu langsam!')}
  if(run&&p.s>=L.len-16){p.exit={t:0,x:p.x,y:p.y,s:p.s,cx:C.position.x,cy:C.position.y,cz:C.position.z};release();keys={};$('#hud').hidden=true;$('#touch').className='';tone(220,.9,'sine',.2);setTimeout(()=>tone(440,.8,'triangle',.15),350);setTimeout(()=>tone(880,.9,'sine',.12),900)}
 }
 function decor(s){
@@ -4529,7 +4531,7 @@ function draw(dt){
  const info=`<div class="hp${p.hp==1?' low':''}"${RACE?' hidden':''}>${'♥'.repeat(max(0,p.hp))}</div>${p.tut?'Tutorial':TRK?TRK.code:'Level '+(li+1)}<br>◆ ${p.got}`;if(p.info!==info)$('#info').innerHTML=p.info=info;
  $('#en i').style.width=(p.ready?p.charge*100:p.en)+'%';
  const at=v=>p.tut?0:max(0,min(100,v/L.len*100));
- $('#way i').style.width=at(s)+'%';$('#way b').style.width=at(p.wall)+'%';$('#way u').style.left=at(s)+'%';
+ $('#way i').style.width=at(s)+'%';$('#way b').style.width=at(TRK?-99:p.wall)+'%';$('#way u').style.left=at(s)+'%';
  $('#way').hidden=!!p.tut;radio();
  p.msg-=dt;if(p.msg<0)$('#msg').style.opacity=0;
  if(A){wind.value=run?min(.035,p.v*p.v/90000):0;const near=max(0,1-(s-p.wall)/60);rumble.value=run?near*.16:0;
